@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts.timestamp
+playwright-report
+test-results
+bench-out
+capturas
+
+# Entrega F: integración real (nunca al repositorio)
+evidencia/real/
+docs/integracion/*_20*.md
+.vercel
