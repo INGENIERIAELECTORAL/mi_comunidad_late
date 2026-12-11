@@ -6,12 +6,15 @@ const id = z.number().int().positive();
 
 export const metasPromocionSchema = z.object({
   enlaces: id,
+  enlaces_permitidos: z.array(id).min(1).max(1000).optional(),
   rfv: id,
   familiares_minimos: id,
 });
 
-export function metasConsistentes({ enlaces, rfv, familiares_minimos }: z.infer<typeof metasPromocionSchema>): boolean {
-  return rfv % enlaces === 0 && familiares_minimos % rfv === 0;
+export function metasConsistentes({ enlaces, rfv, familiares_minimos, enlaces_permitidos }: z.infer<typeof metasPromocionSchema>): boolean {
+  return rfv % enlaces === 0 && familiares_minimos % rfv === 0
+    && (enlaces_permitidos === undefined
+      || (enlaces_permitidos.length === enlaces && new Set(enlaces_permitidos).size === enlaces));
 }
 
 const resumenSchema = z.object({

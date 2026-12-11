@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { FilaOcupacion, MetasPromocion, PosicionPromocion, RolPromocion } from "@/lib/api/tipos";
 import { nombrePosicion } from "@/lib/captura/contexto";
-import { clavePosicion, familiaresDelPuesto, limitesPosicion } from "@/lib/promocion/posiciones";
+import { clavePosicion, enlacesPermitidos, familiaresDelPuesto, limitesPosicion } from "@/lib/promocion/posiciones";
 import { estadoPosicion } from "@/lib/schemas/promocion";
 
 const ETIQUETAS = { ENLACE: "Enlace", RFV: "RFV", FAMILIAR: "Familiar" };
@@ -23,10 +23,14 @@ export function MapaPosiciones({ seccionId, metas, roles, cupo, ocupacion, rolIn
   onElegir?: (posicion: PosicionPromocion) => void;
 }) {
   const [rol, setRol] = useState<RolPromocion | "">(rolInicial);
-  const [enlace, setEnlace] = useState(0);
+  const [enlaceSeleccionado, setEnlace] = useState(0);
   const [rfv, setRfv] = useState(0);
   const porClave = useMemo(() => new Map(ocupacion?.map((fila) => [fila[0], fila])), [ocupacion]);
   const limites = limitesPosicion(metas);
+  const enlacesVisibles = enlacesPermitidos(metas);
+  const enlace = enlacesVisibles.length === 1
+    ? (enlacesVisibles[0] ?? 0)
+    : enlacesVisibles.includes(enlaceSeleccionado) ? enlaceSeleccionado : 0;
   const familiares = rol === "FAMILIAR" && enlace && rfv && ocupacion
     ? familiaresDelPuesto(ocupacion, seccionId, metas, enlace, rfv)
     : null;
@@ -34,7 +38,7 @@ export function MapaPosiciones({ seccionId, metas, roles, cupo, ocupacion, rolIn
 
   let posiciones: PosicionPromocion[] = [];
   if (rol === "ENLACE") {
-    posiciones = indices(limites.enlaces).map((e) => ({ rol, enlace: e, rfv: null, familiar: null }));
+    posiciones = enlacesVisibles.map((e) => ({ rol, enlace: e, rfv: null, familiar: null }));
   } else if (rol === "RFV" && enlace) {
     posiciones = indices(limites.rfvPorEnlace).map((r) => ({ rol, enlace, rfv: r, familiar: null }));
   } else if (rol === "FAMILIAR" && enlace && rfv) {
@@ -60,7 +64,7 @@ export function MapaPosiciones({ seccionId, metas, roles, cupo, ocupacion, rolIn
           <span>Enlace</span>
           <select value={enlace || ""} disabled={deshabilitado} onChange={(e) => { setEnlace(Number(e.target.value)); setRfv(0); }}>
             <option value="">Elige…</option>
-            {indices(limites.enlaces).map((n) => <option key={n} value={n}>Enlace {n}</option>)}
+            {enlacesVisibles.map((n) => <option key={n} value={n}>Enlace {n}</option>)}
           </select>
         </label>
       ) : null}

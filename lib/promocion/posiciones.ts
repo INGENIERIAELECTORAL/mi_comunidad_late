@@ -9,9 +9,13 @@ export function clavePosicion(seccionVersionId: number, posicion: PosicionPromoc
   return posicion.rol === "RFV" ? rfv : `${rfv}-F${posicion.familiar}`;
 }
 
+export function enlacesPermitidos(metas: MetasPromocion): number[] {
+  return metas.enlaces_permitidos ?? Array.from({ length: metas.enlaces }, (_, i) => i + 1);
+}
+
 export function limitesPosicion(metas: MetasPromocion) {
   return {
-    enlaces: metas.enlaces,
+    enlaces: metas.enlaces_permitidos ? Math.max(0, ...metas.enlaces_permitidos) : metas.enlaces,
     rfvPorEnlace: metas.rfv / metas.enlaces,
     familiaresMinimos: metas.familiares_minimos / metas.rfv,
   };
@@ -22,7 +26,7 @@ export function leerClavePosicion(clave: string, seccionVersionId: number, metas
   if (!m || Number(m[1]) !== seccionVersionId) return null;
   const limite = limitesPosicion(metas);
   const enlace = Number(m[2]);
-  if (enlace > limite.enlaces) return null;
+  if (!enlacesPermitidos(metas).includes(enlace)) return null;
   if (!m[3]) return { rol: "ENLACE", enlace, rfv: null, familiar: null };
   const rfv = Number(m[3]);
   if (rfv > limite.rfvPorEnlace) return null;

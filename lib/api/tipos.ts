@@ -52,6 +52,7 @@ export type PosicionPlantilla = {
 export type RolPromocion = "ENLACE" | "RFV" | "FAMILIAR";
 
 export type MetasPromocion = {
+  enlaces_permitidos?: number[];
   enlaces: number;
   rfv: number;
   familiares_minimos: number;
